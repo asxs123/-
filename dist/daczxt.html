@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>答案查找系统</title>
+<style>
+:root {
+  --bg: #0a0c10;
+  --surface: #13161f;
+  --surface2: #1b1f2b;
+  --surface3: #232839;
+  --border: #2a2f42;
+  --border2: #353b52;
+  --primary: #6c5ce7;
+  --primary2: #a29bfe;
+  --primary-glow: rgba(108,92,231,0.2);
+  --success: #00b894;
+  --success2: #55efc4;
+  --success-glow: rgba(0,184,148,0.15);
+  --warning: #fdcb6e;
+  --danger: #ff7675;
+  --text: #e4e6f0;
+  --text2: #9ca3b8;
+  --text3: #5c6380;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(ellipse at 20% 0%,rgba(108,92,231,0.06) 0%,transparent 60%),
+                   radial-gradient(ellipse at 80% 100%,rgba(0,184,148,0.04) 0%,transparent 60%);
+}
+
+.header{
+  background:rgba(19,22,31,0.85);backdrop-filter:blur(24px) saturate(1.2);
+  border-bottom:1px solid var(--border);padding:16px 0;
+  position:sticky;top:0;z-index:100;
+}
+.header-inner{
+  max-width:1100px;margin:0 auto;padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.logo{display:flex;align-items:center;gap:14px}
+.logo-icon{
+  width:44px;height:44px;border-radius:13px;
+  background:linear-gradient(135deg,var(--primary),#a29bfe);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:800;color:#fff;
+  box-shadow:0 4px 20px var(--primary-glow);letter-spacing:-1px;
+}
+.logo h1{font-size:20px;font-weight:700;letter-spacing:-0.3px}
+.logo span{font-size:12px;color:var(--text2);margin-top:1px;display:block}
+.stats{display:flex;gap:12px}
+.stat{
+  padding:8px 18px;border-radius:var(--radius-sm);
+  background:var(--surface2);border:1px solid var(--border);
+  text-align:center;min-width:70px;
+}
+.stat-val{font-size:18px;font-weight:800;color:var(--primary2)}
+.stat-label{font-size:10px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px}
+
+.main{max-width:1100px;margin:0 auto;padding:24px}
+
+.panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px;margin-bottom:20px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.15);
+}
+.panel-title{
+  font-size:14px;font-weight:700;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+  text-transform:uppercase;letter-spacing:0.5px;color:var(--text2);
+}
+.panel-title .icon{font-size:16px}
+
+.btn{
+  padding:10px 20px;border-radius:var(--radius-sm);border:none;
+  font-size:13px;font-weight:600;cursor:pointer;
+  transition:all 0.2s;display:inline-flex;align-items:center;gap:7px;
+  font-family:inherit;
+}
+.btn-p{
+  background:linear-gradient(135deg,var(--primary),var(--primary2));
+  color:#fff;box-shadow:0 3px 15px var(--primary-glow);
+}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 5px 25px var(--primary-glow)}
+.btn-s{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-s:hover{border-color:var(--primary);color:var(--primary2)}
+.btn-d{background:rgba(255,118,117,0.12);color:var(--danger);border:1px solid rgba(255,118,117,0.2)}
+.btn-d:hover{background:rgba(255,118,117,0.2)}
+.btn-sm{padding:6px 14px;font-size:11px}
+.btn-active{border-color:var(--primary)!important;color:var(--primary2)!important;background:var(--primary-glow)!important}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.import-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bank-list{
+  max-height:220px;overflow-y:auto;
+  border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);
+}
+.bank-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px;border-bottom:1px solid var(--border);font-size:12px;
+}
+.bank-item:last-child{border-bottom:none}
+.bank-item .q-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2);margin-right:10px}
+.bank-item .q-ans{color:var(--success);font-weight:700;font-size:13px;padding:2px 8px;background:var(--success-glow);border-radius:4px;flex-shrink:0}
+.bank-item .q-type{color:var(--text3);font-size:10px;margin-right:8px;flex-shrink:0;padding:2px 6px;background:var(--surface2);border-radius:4px}
+.bank-item .q-num{color:var(--text3);margin-right:8px;flex-shrink:0;font-size:11px}
+.hint{
+  font-size:11px;color:var(--text3);line-height:1.7;
+  padding:10px 14px;background:var(--bg);border-radius:var(--radius-sm);margin-top:12px;
+}
+.hint b{color:var(--text2)}
+.hint code{background:var(--surface2);padding:1px 5px;border-radius:3px;font-size:10px;color:var(--primary2)}
+
+.search-area{position:relative}
+.search-ta{
+  width:100%;min-height:140px;padding:16px 18px;
+  background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-size:14px;line-height:1.8;
+  resize:vertical;font-family:inherit;transition:all 0.2s;
+}
+.search-ta:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+.search-ta::placeholder{color:var(--text3)}
+.search-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:14px;flex-wrap:wrap;gap:10px;
+}
+.thresh{display:flex;align-items:center;gap:8px}
+.thresh label{font-size:12px;color:var(--text2)}
+.thresh input[type=range]{width:100px;accent-color:var(--primary)}
+.thresh-val{font-size:13px;font-weight:700;color:var(--primary2);min-width:36px;text-align:center}
+.tip{font-size:11px;color:var(--text3)}
+.mode-group{display:flex;gap:6px;align-items:center}
+.mode-group label{font-size:12px;color:var(--text2)}
+
+.res-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.res-header h3{font-size:14px;font-weight:700;color:var(--text2)}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:0;margin-bottom:14px;
+  overflow:hidden;animation:fadeUp 0.35s ease-out both;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.card:hover{border-color:var(--border2);box-shadow:0 6px 30px rgba(0,0,0,0.25)}
+.card-bar{height:3px}
+.card-bar.h{background:linear-gradient(90deg,var(--success),var(--success2))}
+.card-bar.m{background:linear-gradient(90deg,var(--warning),#ffeaa7)}
+.card-bar.l{background:linear-gradient(90deg,var(--danger),#fab1a0)}
+.card-bar.n{background:linear-gradient(90deg,var(--text3),var(--border))}
+.card-body{padding:20px}
+
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-flex;align-items:center;gap:4px}
+.tag-q{background:var(--primary-glow);color:var(--primary2)}
+.tag-s{background:var(--success-glow);color:var(--success)}
+.tag-w{background:rgba(253,203,110,0.12);color:var(--warning)}
+.tag-e{background:rgba(255,118,117,0.12);color:var(--danger)}
+
+.section{margin-bottom:14px}
+.section:last-child{margin-bottom:0}
+.slbl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px}
+.qbox{
+  padding:12px 14px;background:var(--bg);border-radius:var(--radius-sm);
+  font-size:14px;line-height:1.7;border-left:3px solid var(--primary);
+}
+.qbox.green{border-left-color:var(--success)}
+
+.otable{width:100%;border-collapse:collapse}
+.otable th{text-align:left;font-size:10px;font-weight:700;color:var(--text3);padding:6px 10px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.5px}
+.otable td{padding:8px 10px;font-size:13px;border-bottom:1px solid var(--border);line-height:1.5;vertical-align:top}
+.otable tr:last-child td{border-bottom:none}
+.oq{color:var(--text)}.ob{color:var(--text2)}
+.os{font-weight:700;font-size:12px;padding:2px 8px;border-radius:4px;display:inline-block}
+.os.hi{background:var(--success-glow);color:var(--success)}
+.os.mi{background:rgba(253,203,110,0.12);color:var(--warning)}
+.os.lo{background:rgba(255,118,117,0.12);color:var(--danger)}
+
+.answer-box{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--radius-sm);font-size:15px;font-weight:800}
+.ans-bank{background:linear-gradient(135deg,rgba(0,184,148,0.12),rgba(0,184,148,0.04));border:1px solid rgba(0,184,148,0.25);color:var(--success)}
+.ans-mapped{background:linear-gradient(135deg,rgba(108,92,231,0.12),rgba(108,92,231,0.04));border:1px solid rgba(108,92,231,0.25);color:var(--primary2)}
+.ans-arrow{font-size:18px;color:var(--text3)}
+.map-detail{margin-top:10px;padding:8px 12px;background:var(--bg);border-radius:var(--radius-sm);font-size:11px;color:var(--text3);line-height:1.7}
+.map-detail b{color:var(--text2)}
+
+.auto-indicator{
+  margin-top:12px;padding:8px 14px;border-radius:var(--radius-sm);
+  font-size:12px;display:flex;align-items:center;gap:8px;
+  background:rgba(108,92,231,0.06);border:1px solid rgba(108,92,231,0.15);color:var(--primary2);
+}
+
+.no-match{padding:40px 20px;text-align:center;color:var(--text3)}
+.no-match .icon{font-size:36px;margin-bottom:10px;opacity:0.4}
+.no-match h4{color:var(--text2);margin-bottom:6px;font-size:15px}
+.no-match p{font-size:12px}
+
+.empty{text-align:center;padding:50px 20px;color:var(--text3)}
+.empty .icon{font-size:40px;margin-bottom:12px;opacity:0.3}
+.empty h4{font-size:15px;color:var(--text2);margin-bottom:6px}
+
+#fileInput{display:none}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);
+  padding:12px 24px;border-radius:10px;font-size:13px;font-weight:600;
+  opacity:0;transition:all 0.3s;z-index:999;
+  box-shadow:0 8px 30px rgba(0,0,0,0.5);pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast-ok{background:var(--success);color:#fff}
+.toast-err{background:var(--danger);color:#fff}
+.toast-info{background:var(--primary);color:#fff}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--border2)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:640px){
+  .header-inner{flex-direction:column;align-items:flex-start}
+  .stats{width:100%}
+  .search-bar{flex-direction:column;align-items:flex-start}
+  .actions{width:100%}
+  .actions .btn{flex:1;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">答</div>
+      <div>
+        <h1>答案查找系统</h1>
+        <span>智能题库匹配 · 选项自适应排序</span>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val" id="sTotal">0</div><div class="stat-label">题库题数</div></div>
+      <div class="stat"><div class="stat-val" id="sMatch">0</div><div class="stat-label">匹配结果</div></div>
+      <div class="stat"><div class="stat-val" id="sSearch">0</div><div class="stat-label">查询次数</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Import -->
+  <div class="panel">
+    <div class="panel-title"><span class="icon">📂</span> 题库管理</div>
+    <div class="import-row">
+      <button class="btn btn-p" onclick="document.getElementById('fileInput').click()">📥 导入题库文件</button>
+      <button class="btn btn-s" onclick="loadDemo()">📋 加载示例题库</button>
+      <button class="btn btn-s" onclick="exportBank()">📤 导出 JSON</button>
+      <button class="btn btn-d btn-sm" onclick="clearBank()">🗑 清空</button>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.json,.txt" onchange="importFile(event)">
+    </div>
+    <div id="bankContainer" style="display:none">
+      <div class="bank-list" id="bankList"></div>
+    </div>
+    <div class="hint">
+      支持 <b>.xlsx / .xls</b>（Excel 题库模板）和 <b>.json</b> 格式导入。<br>
+      Excel 列格式：<b>题干</b>（A列）、题型（B列）、<b>选项A~H</b>（C~J列）、<b>正确答案</b>（K列）、解析、章节、难度。<br>
+      JSON 格式：<code>[{"q":"题目","options":["A.xx","B.xx"],"answer":"A"}]</code>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="panel">
+    <div class="panel-title"><span class="icon">🔍</span> 查找答案</div>
+    <div class="search-area">
+      <textarea class="search-ta" id="searchInput"
+        placeholder="粘贴题目（自动识别格式，无需手动整理）&#10;&#10;✅ 单选题：&#10;29.91 、万用表实质是一个带有整流器的()仪表。 (分)&#10;A. A 磁电式&#10;B. B 电磁式&#10;C. C 电动式&#10;&#10;✅ 判断题：&#10;1.52 、用电笔检查时，电笔发光就说明线路一定有电。 (分)&#10;正确&#10;错误&#10;&#10;✅ 也支持：&#10;某判断题题干&#10;√&#10;×&#10;&#10;多题用空行分隔，Ctrl+Enter 查询"></textarea>
+      <div class="search-bar">
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <span class="tip">💡 Ctrl+Enter 快捷查询</span>
+          <div class="mode-group">
+            <label>显示模式</label>
+            <button class="btn btn-s btn-sm btn-active" id="modeAuto" onclick="setMode('auto')">🤖 自动</button>
+            <button class="btn btn-s btn-sm" id="modeAll" onclick="setMode('all')">📊 全部TOP3</button>
+            <button class="btn btn-s btn-sm" id="modeTop1" onclick="setMode('top1')">🎯 仅最佳</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="thresh">
+            <label>相似度阈值</label>
+            <input type="range" id="threshold" min="10" max="95" value="25" oninput="document.getElementById('tv').textContent=this.value+'%'">
+            <span class="thresh-val" id="tv">25%</span>
+          </div>
+          <button class="btn btn-p" onclick="doSearch()">🔎 查找答案</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="panel" id="resPanel" style="display:none">
+    <div class="res-header">
+      <h3>📋 查询结果</h3>
+      <span class="tip" id="resInfo"></span>
+    </div>
+    <div id="resContainer"></div>
+  </div>
+
+  <div class="empty" id="emptyState">
+    <div class="icon">🔍</div>
+    <h4>输入题目开始查找答案</h4>
+    <p>先导入题库，然后粘贴要查询的试题</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ====================== DATA ======================
+let bank = [];
+let searchCount = 0;
+let displayMode = 'auto'; // 'auto' | 'all' | 'top1'
+
+// ====================== MODE ======================
+function setMode(mode){
+  displayMode = mode;
+  document.getElementById('modeAuto').className = 'btn btn-s btn-sm' + (mode==='auto'?' btn-active':'');
+  document.getElementById('modeAll').className = 'btn btn-s btn-sm' + (mode==='all'?' btn-active':'');
+  document.getElementById('modeTop1').className = 'btn btn-s btn-sm' + (mode==='top1'?' btn-active':'');
+  const labels = {auto:'🤖 自动模式：单题显示TOP3，多题仅最佳', all:'📊 全部TOP3模式：每题显示前3个匹配', top1:'🎯 仅最佳模式：每题只显示最高匹配'};
+  toast(labels[mode], 'info');
+}
+
+// ====================== IMPORT ======================
+function importFile(e){
+  const f = e.target.files[0]; if(!f) return;
+  const name = f.name.toLowerCase();
+  if(name.endsWith('.json') || name.endsWith('.txt')){
+    const r = new FileReader();
+    r.onload = ev => {
+      try{
+        const text = ev.target.result;
+        let items = name.endsWith('.json') ? JSON.parse(text) : parseText(text);
+        if(!Array.isArray(items)) items = [items];
+        const n = addItems(items);
+        toast(`成功导入 ${n} 道题目`,'ok');
+      }catch(err){ toast('导入失败: '+err.message,'err'); }
+    };
+    r.readAsText(f);
+  } else if(name.endsWith('.xlsx') || name.endsWith('.xls')){
+    if(typeof XLSX==='undefined'){toast('XLSX 库未加载，请检查网络或使用 JSON 格式','err');return}
+    const r = new FileReader();
+    r.onload = ev => {
+      try{
+        const data = new Uint8Array(ev.target.result);
+        const wb = XLSX.read(data,{type:'array'});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+        const items = parseExcelRows(rows);
+        const n = addItems(items);
+        toast(`成功导入 ${n} 道题目`,'ok');
+      }catch(err){ toast('导入失败: '+err.message,'err'); }
+    };
+    r.readAsArrayBuffer(f);
+  }
+  e.target.value='';
+}
+
+function parseExcelRows(rows){
+  if(rows.length<2) return [];
+  const hdr = rows[0].map(c=>String(c).trim());
+  let iQ=-1,iA=-1,iB=-1,iC=-1,iD=-1,iE=-1,iF=-1,iG=-1,iH=-1,iAns=-1,iType=-1;
+  hdr.forEach((h,i)=>{
+    if(/题干|题目|question/i.test(h)) iQ=i;
+    if(/选项\s*A$/i.test(h)) iA=i;
+    if(/选项\s*B$/i.test(h)) iB=i;
+    if(/选项\s*C$/i.test(h)) iC=i;
+    if(/选项\s*D$/i.test(h)) iD=i;
+    if(/选项\s*E$/i.test(h)) iE=i;
+    if(/选项\s*F$/i.test(h)) iF=i;
+    if(/选项\s*G$/i.test(h)) iG=i;
+    if(/选项\s*H$/i.test(h)) iH=i;
+    if(/正确答案/i.test(h)) iAns=i;
+    if(/题型/i.test(h)) iType=i;
+  });
+  if(iQ<0) iQ=0;
+  if(iA<0) iA=2; if(iB<0) iB=3; if(iC<0) iC=4; if(iD<0) iD=5;
+  if(iE<0) iE=6; if(iF<0) iF=7; if(iG<0) iG=8; if(iH<0) iH=9;
+  if(iAns<0) iAns=10;
+
+  const items=[];
+  const letters='ABCDEFGH';
+  for(let r=1;r<rows.length;r++){
+    const row=rows[r];
+    const q=String(row[iQ]||'').trim();
+    if(!q) continue;
+    const opts=[];
+    [iA,iB,iC,iD,iE,iF,iG,iH].forEach((ci,li)=>{
+      const v=String(row[ci]||'').trim();
+      if(v) opts.push(letters[li]+'.'+v);
+    });
+    let ansRaw=String(row[iAns]||'').trim();
+    // 兼容判断题答案: "正确"/"错误"/"对"/"错"/"√"/"×" → A/B
+    let ans='';
+    const ansNorm = ansRaw.toUpperCase();
+    if(/^(正确|对|√|✓|T|TRUE)$/.test(ansNorm)) ans='A';
+    else if(/^(错误|错|×|✗|F|FALSE)$/.test(ansNorm)) ans='B';
+    else ans = ansNorm.replace(/[^A-H]/g,'');
+    const type=iType>=0?String(row[iType]||'').trim():'';
+    items.push({q,options:opts,answer:ans,type});
+  }
+  return items;
+}
+
+function parseText(text){
+  const results=[];
+  const blocks=text.split(/\n\s*\n/).filter(b=>b.trim());
+  for(const block of blocks){
+    const lines=block.trim().split('\n').map(l=>l.trim()).filter(Boolean);
+    if(!lines.length) continue;
+    let q='',opts=[],ans='';
+    for(const line of lines){
+      const am=line.match(/^(?:答案|正确答案|参考答案|ans(?:wer)?)[:：]\s*([A-Ha-h])/i);
+      if(am){ans=am[1].toUpperCase();continue}
+      const om=line.match(/^([A-H])[\.、．\s:：\-]+(.+)/i);
+      if(om){opts.push(om[1].toUpperCase()+'.'+om[2].trim());continue}
+      q+=(q?' ':'')+line;
+    }
+    if(q) results.push({q,options:opts,answer:ans});
+  }
+  return results;
+}
+
+function addItems(items){
+  let n=0;
+  for(const it of items){
+    if(!it.q) continue;
+    bank.push({
+      q:it.q.trim(),
+      options:(it.options||[]).map(o=>typeof o==='string'?o:JSON.stringify(o)),
+      answer:String(it.answer||'').trim().toUpperCase().replace(/[^A-H]/g,''),
+      type:it.type||''
+    });
+    n++;
+  }
+  refreshBankUI();
+  return n;
+}
+
+function refreshBankUI(){
+  document.getElementById('sTotal').textContent=bank.length;
+  const c=document.getElementById('bankContainer');
+  const list=document.getElementById('bankList');
+  if(!bank.length){c.style.display='none';return}
+  c.style.display='block';
+  list.innerHTML=bank.map((it,i)=>`
+    <div class="bank-item">
+      <span class="q-num">${i+1}.</span>
+      ${it.type?`<span class="q-type">${esc(it.type)}</span>`:''}
+      <span class="q-text">${esc(it.q)}</span>
+      ${it.answer?`<span class="q-ans">${it.answer}</span>`:''}
+    </div>`).join('');
+}
+
+function clearBank(){
+  if(!bank.length) return;
+  if(!confirm(`确定清空 ${bank.length} 道题目？`)) return;
+  bank=[];refreshBankUI();toast('题库已清空','info');
+}
+function exportBank(){
+  if(!bank.length){toast('题库为空','err');return}
+  const blob=new Blob([JSON.stringify(bank,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='题库_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  toast('题库已导出','ok');
+}
+
+// ====================== SIMILARITY ======================
+function sim(a,b){
+  if(!a||!b) return 0;
+  a=a.toLowerCase().replace(/\s+/g,'');b=b.toLowerCase().replace(/\s+/g,'');
+  if(a===b) return 1;
+  const bg1=new Set(),bg2=new Set();
+  for(let i=0;i<a.length-1;i++) bg1.add(a.substr(i,2));
+  for(let i=0;i<b.length-1;i++) bg2.add(b.substr(i,2));
+  let inter=0;
+  for(const g of bg1) if(bg2.has(g)) inter++;
+  const union=bg1.size+bg2.size-inter;
+  const jacc=union?inter/union:0;
+  const L=Math.min(a.length,b.length)>400?quickLCS(a,b):lcs(a,b);
+  const lcsr=(2*L)/(a.length+b.length);
+  return jacc*0.35+lcsr*0.65;
+}
+function lcs(a,b){
+  const m=a.length,n=b.length;
+  const d=Array(m+1).fill(null).map(()=>new Uint16Array(n+1));
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
+    d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);
+  return d[m][n];
+}
+function quickLCS(a,b){
+  let c=0;const s=a.length<b.length?a:b,l=a.length<b.length?b:a;
+  for(const ch of s) if(l.includes(ch)) c++;return c;
+}
+
+// ====================== OPTION MAPPING ======================
+function mapOpts(qOpts,bOpts,bAns){
+  if(!qOpts.length||!bOpts.length) return null;
+  const parse=o=>{const m=o.match(/^([A-H])[\.、．\s:：\-]*(.*)/i);return m?{l:m[1].toUpperCase(),t:m[2].trim()}:{l:'',t:o.trim()}};
+  const qP=qOpts.map(parse),bP=bOpts.map(parse);
+  const pairs=[];
+  for(let bi=0;bi<bP.length;bi++)
+    for(let qi=0;qi<qP.length;qi++)
+      pairs.push({bi,qi,s:sim(bP[bi].t,qP[qi].t),bl:bP[bi].l||String.fromCharCode(65+bi),ql:qP[qi].l||String.fromCharCode(65+qi)});
+  pairs.sort((a,b)=>b.s-a.s);
+  const map={},usedB=new Set(),usedQ=new Set();
+  for(const p of pairs){
+    if(usedB.has(p.bi)||usedQ.has(p.qi)||p.s<0.2) continue;
+    map[p.bl]=p.ql;usedB.add(p.bi);usedQ.add(p.qi);
+  }
+  let mapped='';
+  if(bAns){
+    const al=bAns.charAt(0).toUpperCase();
+    mapped=map[al]||'';
+    if(!mapped){
+      const idx=bP.findIndex(o=>o.l===al);
+      if(idx>=0&&idx<qP.length) mapped=qP[idx].l||String.fromCharCode(65+idx);
+    }
+  }
+  return {map,mapped};
+}
+
+// ====================== SEARCH ======================
+function doSearch(){
+  const input=document.getElementById('searchInput').value.trim();
+  if(!input){toast('请输入要查找的题目','err');return}
+  if(!bank.length){toast('请先导入题库','err');return}
+  const thr=parseInt(document.getElementById('threshold').value)/100;
+  const queries=parseQueries(input);
+  if(!queries.length){toast('未识别到有效题目','err');return}
+  searchCount++;
+  document.getElementById('sSearch').textContent=searchCount;
+
+  // Determine how many to show per question
+  const isMulti = queries.length > 1;
+  let showCount;
+  if(displayMode==='auto') showCount = isMulti ? 1 : 3;
+  else if(displayMode==='top1') showCount = 1;
+  else showCount = 3;
+
+  const container=document.getElementById('resContainer');
+  document.getElementById('resPanel').style.display='block';
+  document.getElementById('emptyState').style.display='none';
+
+  let html='',total=0;
+
+  // Auto-mode indicator
+  if(displayMode==='auto'){
+    html+=`<div class="auto-indicator">🤖 <b>自动模式：</b>${isMulti?`检测到 <b>${queries.length}</b> 题，每题仅显示最佳匹配`:`单题查询，显示前 <b>3</b> 个匹配`}</div>`;
+  }
+
+  for(let qi=0;qi<queries.length;qi++){
+    const q=queries[qi];
+    const matches=findMatches(q,thr);
+    const top=matches.slice(0,showCount);
+    total+=top.length;
+
+    if(!top.length){
+      html+=noMatchCard(qi,q,thr);
+      continue;
+    }
+    for(let mi=0;mi<top.length;mi++){
+      html+=matchCard(qi,mi,top[mi],q,isMulti&&showCount===1);
+    }
+  }
+
+  container.innerHTML=html;
+  document.getElementById('sMatch').textContent=total;
+  document.getElementById('resInfo').textContent=`查询 ${queries.length} 题，共 ${total} 个匹配`;
+
+  if(!total) toast('未找到匹配，试试降低阈值','info');
+  else toast(`找到 ${total} 个匹配结果`,'ok');
+}
+
+// ===== 智能解析查询输入 =====
+function cleanQuestionText(raw){
+  // 去掉开头题号: "29.91 、" "1.52 、" "1." "第3题" "2.33 、"
+  let s = raw.replace(/^\s*\d+(?:\.\d+)?\s*[、．.]\s*/,'');
+  s = s.replace(/^第?\s*\d+\s*[题项.、]\s*/,'');
+  // 去掉末尾 (分) 或（分）
+  s = s.replace(/\s*[(（]\s*分\s*[)）]\s*$/,'');
+  // 去掉开头题号残留如 "29."
+  s = s.replace(/^\d+[.．]\s*/,'');
+  return s.trim();
+}
+
+function isJudgmentLine(line){
+  // 判断题选项行: 单独一行只有"正确"或"错误"（含√×✓✗对错）
+  const t = line.trim();
+  return /^(正确|错误|对|错|√|×|✓|✗|T|F|true|false)$/i.test(t);
+}
+
+function isOptionLine(line){
+  // A. xxx  /  A、xxx  /  A xxx（A后跟空格+文字）
+  if(/^([A-H])[\.、．\s:：\-]+(.+)/i.test(line)) return true;
+  return false;
+}
+
+function isAnswerLine(line){
+  return /^(?:答案|正确答案|参考答案|ans(?:wer)?)[:：]\s*/i.test(line);
+}
+
+function parseAnswerLine(line){
+  const m = line.match(/^(?:答案|正确答案|参考答案|ans(?:wer)?)[:：]\s*(.*)/i);
+  if(!m) return '';
+  let v = m[1].trim().toUpperCase();
+  // 兼容 "正确" "错误" "对" "错" "√" "×"
+  if(/^(正确|对|√|✓|T|TRUE)$/.test(v)) return 'A';
+  if(/^(错误|错|×|✗|F|FALSE)$/.test(v)) return 'B';
+  // 取第一个字母
+  return v.replace(/[^A-H]/g,'').charAt(0);
+}
+
+function parseOptionLine(line){
+  // A. A 磁电式 → A.磁电式（去掉重复字母）
+  const m = line.match(/^([A-H])[\.、．\s:：\-]+(.+)/i);
+  if(!m) return null;
+  let letter = m[1].toUpperCase();
+  let text = m[2].trim();
+  // 去掉重复的前导字母: "A 磁电式" → "磁电式"
+  text = text.replace(/^[A-H]\s+/i,'');
+  return {letter, text};
+}
+
+function parseQueries(input){
+  // JSON
+  try{
+    const j=JSON.parse(input);
+    if(Array.isArray(j)) return j.map(it=>({q:it.q||it.question||'',options:(it.options||[]).map(o=>typeof o==='string'?o:String(o)),answer:String(it.answer||'').toUpperCase()})).filter(i=>i.q);
+    if(j.q) return [{q:j.q,options:(j.options||[]).map(o=>typeof o==='string'?o:String(o)),answer:String(j.answer||'').toUpperCase()}];
+  }catch(e){}
+
+  const results=[];
+  // 按空行分块
+  const blocks=input.split(/\n\s*\n/).filter(b=>b.trim());
+
+  if(blocks.length>1){
+    for(const b of blocks) results.push(...parseBlock(b));
+  } else {
+    // 无空行：按题号开头拆分
+    const lines=input.split('\n');
+    let cur=null;
+    const startsNewQ = (t)=>{
+      // "29.91 、" "1.52 、" "1." "第3题" 等题号模式
+      return /^\s*\d+(?:\.\d+)?\s*[、．.]\s*/.test(t)
+          || /^第?\s*\d+\s*[题项.、]\s*/.test(t);
+    };
+    for(const line of lines){
+      const t=line.trim(); if(!t) continue;
+      if(startsNewQ(t)){
+        if(cur) results.push(cur);
+        cur={q:t, options:[], answer:'', _hasJF:false};
+        continue;
+      }
+      if(!cur) cur={q:'', options:[], answer:'', _hasJF:false};
+
+      if(isAnswerLine(t)){
+        cur.answer=parseAnswerLine(t);
+      } else if(isJudgmentLine(t)){
+        // 判断题选项
+        const txt=t.trim();
+        if(txt==='正确'||txt==='对'||txt==='√'||txt==='✓') cur.options.push('A.正确');
+        else if(txt==='错误'||txt==='错'||txt==='×'||txt==='✗') cur.options.push('B.错误');
+        cur._hasJF=true;
+      } else if(isOptionLine(t)){
+        const opt=parseOptionLine(t);
+        if(opt) cur.options.push(opt.letter+'.'+opt.text);
+      } else {
+        cur.q+=(cur.q?' ':'')+t;
+      }
+    }
+    if(cur) results.push(cur);
+    if(!results.length) results.push({q:input.replace(/\n/g,' '),options:[],answer:''});
+  }
+
+  // 清理每道题
+  return results.map(r=>{
+    r.q = cleanQuestionText(r.q);
+    // 如果检测到判断题且只有部分选项，补全
+    if(r.options.length===1){
+      const hasCorrect = r.options.some(o=>/^A\./.test(o)&&/正确|对/.test(o));
+      const hasWrong = r.options.some(o=>/^B\./.test(o)&&/错误|错/.test(o));
+      if(hasCorrect && !hasWrong) r.options.push('B.错误');
+      if(hasWrong && !hasCorrect) r.options.unshift('A.正确');
+    }
+    // 如果没有选项但有答案且答案是判断相关，补充选项
+    if(r.options.length===0 && r.answer && /^(A|B)$/.test(r.answer)){
+      r.options=['A.正确','B.错误'];
+    }
+    return r;
+  }).filter(r=>r.q);
+}
+
+function parseBlock(block){
+  const lines=block.trim().split('\n').map(l=>l.trim()).filter(Boolean);
+  if(!lines.length) return[];
+  let q='',opts=[],ans='',_hasJF=false;
+
+  for(const line of lines){
+    if(isAnswerLine(line)){ans=parseAnswerLine(line);continue}
+
+    if(isJudgmentLine(line)){
+      const t=line.trim();
+      if(t==='正确'||t==='对'||t==='√'||t==='✓') opts.push('A.正确');
+      else if(t==='错误'||t==='错'||t==='×'||t==='✗') opts.push('B.错误');
+      _hasJF=true;continue;
+    }
+
+    if(isOptionLine(line)){
+      const opt=parseOptionLine(line);
+      if(opt){opts.push(opt.letter+'.'+opt.text);continue}
+    }
+
+    q+=(q?' ':'')+line;
+  }
+  q=cleanQuestionText(q);
+  // 补全判断题选项
+  if(opts.length===1){
+    const hasCorrect=opts.some(o=>/^A\./.test(o)&&/正确|对/.test(o));
+    const hasWrong=opts.some(o=>/^B\./.test(o)&&/错误|错/.test(o));
+    if(hasCorrect&&!hasWrong) opts.push('B.错误');
+    if(hasWrong&&!hasCorrect) opts.unshift('A.正确');
+  }
+  if(opts.length===0&&(/^(A|B)$/.test(ans))){
+    opts=['A.正确','B.错误'];
+  }
+  return q?[{q,options:opts,answer:ans}]:[];
+}
+
+function findMatches(query,thr){
+  const results=[];
+  for(const b of bank){
+    const qs=sim(query.q,b.q);
+    let os=0;
+    if(query.options.length&&b.options.length){
+      const qP=query.options.map(o=>{const m=o.match(/^([A-H])[\.、．\s:：\-]*(.*)/i);return m?m[2].trim():o.trim()});
+      const bP=b.options.map(o=>{const m=o.match(/^([A-H])[\.、．\s:：\-]*(.*)/i);return m?m[2].trim():o.trim()});
+      let ts=0,cnt=0;
+      for(const qp of qP) for(const bp of bP){const s=sim(qp,bp);if(s>ts) ts=s;cnt++;}
+      os=cnt?ts:0;
+    }
+    const hasOpts=query.options.length>0&&b.options.length>0;
+    const cs=hasOpts?(qs*0.6+os*0.4):qs;
+    if(cs>=thr){
+      const om=mapOpts(query.options,b.options,b.answer);
+      results.push({bank:b,sim:cs,qs,os,optMap:om});
+    }
+  }
+  results.sort((a,b)=>b.sim-a.sim);
+  return results;
+}
+
+// ====================== RENDER ======================
+function noMatchCard(qi,q,thr){
+  return `<div class="card" style="animation-delay:${qi*0.1}s">
+    <div class="card-bar n"></div>
+    <div class="card-body">
+      <div class="meta">
+        <span class="tag tag-q">第 ${qi+1} 题</span>
+        <span class="tag tag-e">❌ 无匹配</span>
+      </div>
+      <div class="section"><div class="slbl">查询题目</div><div class="qbox">${esc(q.q)}</div></div>
+      ${q.options.length?`<div style="font-size:12px;color:var(--text3);margin-top:6px">选项: ${q.options.join(' | ')}</div>`:''}
+      <div style="margin-top:10px;padding:10px 14px;background:rgba(255,118,117,0.06);border-radius:var(--radius-sm);font-size:12px;color:var(--danger)">
+        ⚠️ 题库中未找到相似题目（当前阈值 ${Math.round(thr*100)}%），请尝试降低阈值
+      </div>
+    </div></div>`;
+}
+
+function matchCard(qi,mi,m,q,compact){
+  const bc=m.sim>=0.8?'h':m.sim>=0.5?'m':'l';
+  const tc=m.sim>=0.8?'tag-s':m.sim>=0.5?'tag-w':'tag-e';
+  const emoji=m.sim>=0.8?'✅':m.sim>=0.5?'⚡':'🔎';
+
+  let html=`<div class="card" style="animation-delay:${(qi*3+mi)*0.08}s">
+    <div class="card-bar ${bc}"></div>
+    <div class="card-body">
+      <div class="meta">
+        <span class="tag tag-q">第 ${qi+1} 题${compact?'':' → 匹配 #'+(mi+1)}</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${m.bank.type?`<span class="tag" style="background:var(--surface2);color:var(--text3)">${esc(m.bank.type)}</span>`:''}
+          <span class="tag ${tc}">${emoji} ${(m.sim*100).toFixed(1)}%</span>
+        </div>
+      </div>
+      <div class="section"><div class="slbl">🔍 查询题目</div><div class="qbox">${esc(q.q)}</div></div>
+      <div class="section"><div class="slbl">📚 题库匹配</div><div class="qbox green">${esc(m.bank.q)}</div></div>`;
+
+  // Options
+  if(q.options.length||m.bank.options.length){
+    html+=`<div class="section"><div class="slbl">🔄 选项对比</div>
+      <table class="otable"><tr><th>查询选项</th><th>题库选项</th><th>匹配度</th></tr>`;
+    const maxLen=Math.max(q.options.length,m.bank.options.length);
+    for(let i=0;i<maxLen;i++){
+      const qo=i<q.options.length?parseOptFull(q.options[i]):null;
+      const bo=i<m.bank.options.length?parseOptFull(m.bank.options[i]):null;
+      let s='—',sc='';
+      if(qo&&bo){
+        const sv=sim(qo.t,bo.t);sc=sv>=0.7?'hi':sv>=0.4?'mi':'lo';
+        s=`<span class="os ${sc}">${(sv*100).toFixed(0)}%</span>`;
+      }
+      html+=`<tr><td class="oq">${qo?esc(qo.l+'. '+qo.t):'—'}</td><td class="ob">${bo?esc(bo.l+'. '+bo.t):'—'}</td><td>${s}</td></tr>`;
+    }
+    html+=`</table></div>`;
+  }
+
+  // Answer
+  if(m.bank.answer){
+    html+=`<div class="section"><div class="slbl">✅ 正确答案</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="answer-box ans-bank">📚 题库答案: ${m.bank.answer}</span>`;
+    if(m.optMap&&m.optMap.mapped){
+      html+=`<span class="ans-arrow">→</span>
+        <span class="answer-box ans-mapped">🎯 映射到查询: ${m.optMap.mapped}</span>`;
+      const entries=Object.entries(m.optMap.map);
+      if(entries.length)
+        html+=`<div class="map-detail" style="width:100%"><b>选项映射：</b>${entries.map(([k,v])=>`${k}→${v}`).join('　')}</div>`;
+    }
+    html+=`</div></div>`;
+  }
+  html+=`</div></div>`;
+  return html;
+}
+
+function parseOptFull(o){
+  const m=o.match(/^([A-H])[\.、．\s:：\-]*(.*)/i);
+  return m?{l:m[1].toUpperCase(),t:m[2].trim()}:{l:'',t:o.trim()};
+}
+
+// ====================== UTILS ======================
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast toast-'+type+' show';
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+document.getElementById('searchInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();doSearch()}
+});
+
+// ====================== DEMO ======================
+function loadDemo(){
+  const demo=[
+    {q:"断路器的气动操作机构是以（）储能和传递能量的机构。",options:["A.弹簧","B.液压油","C.压缩空气","D.压缩气体"],answer:"C",type:"单选题"},
+    {q:"时间继电器的文字符号为（）",options:["A.KT","B.R","C.C","D.V"],answer:"A",type:"单选题"},
+    {q:"（）可使带电和不带电设备之间有明显的空气间隙。",options:["A.隔离开关","B.断路器","C.母线","D.变压器"],answer:"A",type:"单选题"},
+    {q:"SF6断路器的灭弧介质是（）",options:["A.空气","B.变压器油","C.SF6气体","D.真空"],answer:"C",type:"单选题"},
+    {q:"万用表不能直接测量的参数是（）",options:["A.电压","B.电流","C.电阻","D.功率"],answer:"D",type:"单选题"},
+    {q:"断路器的额定开断电流是指（）",options:["A.最大负荷电流","B.短路电流周期分量","C.短路电流最大值","D.额定电流"],answer:"B",type:"单选题"},
+    {q:"高压断路器的主要作用是（）",options:["A.保护","B.控制和保护","C.测量","D.接地"],answer:"B",type:"单选题"},
+    {q:"液压操作机构的工作压力一般为（）MPa",options:["A.10~15","B.20~30","C.30~40","D.5~10"],answer:"B",type:"单选题"},
+    {q:"弹簧操作机构的弹簧储能方式有（）",options:["A.电动机储能","B.手动储能","C.电动和手动储能","D.液压储能"],answer:"C",type:"单选题"},
+    {q:"断路器的分闸时间是指（）",options:["A.从分闸线圈通电到触头分离的时间","B.从分闸线圈通电到电弧熄灭的时间","C.从接到分闸命令到触头分离的时间","D.电弧燃烧的时间"],answer:"A",type:"单选题"},
+    {q:"真空断路器的灭弧介质是（）",options:["A.SF6气体","B.真空","C.油","D.压缩空气"],answer:"B",type:"单选题"},
+    {q:"断路器的额定电流是指（）",options:["A.短路电流","B.正常工作电流","C.最大允许长期通过电流","D.开断电流"],answer:"C",type:"单选题"},
+    {q:"操作机构中用于防止断路器跳跃的装置是（）",options:["A.防跳回路","B.储能弹簧","C.合闸线圈","D.分闸线圈"],answer:"A",type:"单选题"},
+    {q:"气动操作机构的压缩空气压力一般为（）MPa",options:["A.0.5~1.0","B.1.0~1.5","C.1.5~2.0","D.2.0~2.5"],answer:"C",type:"单选题"},
+    {q:"断路器的合闸时间是指（）",options:["A.从合闸线圈通电到触头接触的时间","B.从接到命令到触头接触的时间","C.弹簧储能时间","D.机构动作时间"],answer:"A",type:"单选题"},
+    {q:"用于控制电路通断的高压开关设备是（）",options:["A.隔离开关","B.负荷开关","C.断路器","D.接地开关"],answer:"C",type:"单选题"},
+    {q:"油断路器的灭弧介质是（）",options:["A.空气","B.SF6","C.变压器油","D.真空"],answer:"C",type:"单选题"},
+    {q:"断路器的额定短路关合电流是指（）",options:["A.额定开断电流","B.额定短路关合电流峰值","C.额定电流","D.热稳定电流"],answer:"B",type:"单选题"},
+    {q:"操作机构中合闸弹簧储能完毕后应（）",options:["A.立即合闸","B.由储能开关自动断开电动机电源","C.手动断开电源","D.持续储能"],answer:"B",type:"单选题"},
+    {q:"断路器在运行中，其工作电压（）额定电压",options:["A.不得高于","B.不得低于","C.应等于","D.可以超过10%"],answer:"A",type:"单选题"},
+    {q:"用电笔检查时，电笔发光就说明线路一定有电。",options:["A.正确","B.错误"],answer:"B",type:"判断题"},
+    {q:"机关、学校、企业、住宅等建筑物内的插座回路不需要安装漏电保护装置。",options:["A.正确","B.错误"],answer:"B",type:"判断题"},
+    {q:"万用表实质是一个带有整流器的()仪表。",options:["A.磁电式","B.电磁式","C.电动式"],answer:"A",type:"单选题"},
+    {q:"爆炸危险环境应优先采用( )线",options:["A.铝","B.铜","C.铁"],answer:"B",type:"单选题"},
+    {q:"接地电阻测量仪的检流计中线圈有电流流过时，产生转动。",options:["A.正确","B.错误"],answer:"A",type:"判断题"},
+    {q:"雷雨天气，即使在室内也不要修理室内的电气线路、开关、插座等。",options:["A.正确","B.错误"],answer:"A",type:"判断题"},
+    {q:"并联电路中各支路上的电流不一定相等。",options:["A.正确","B.错误"],answer:"A",type:"判断题"},
+    {q:"导线连接后必须恢复绝缘。",options:["A.正确","B.错误"],answer:"A",type:"判断题"},
+    {q:"熔断器在所有电路中都能起到过载保护作用。",options:["A.正确","B.错误"],answer:"B",type:"判断题"}
+  ];
+  const n=addItems(demo);toast(`已加载 ${n} 道示例题目`,'ok');
+}
+</script>
+<script src="./xlsx.full.min.js"></script>
+</body>
+</html>
