@@ -1,5 +1,5 @@
 {
-  "spider": "./ace684454dc7f1e57eec216e4bfd22fc.jar;md5;ace684454dc7f1e57eec216e4bfd22fc",
+  "spider": "./261129.jar;md5;821a42fcc6126b47ddf29b3a097b1e2c",
   "sites": [
     {
       "key": "豆瓣",
@@ -58,16 +58,8 @@
       "quickSearch": 1
     },
     {
-      "key": "drpy_js_默片记",
-      "name": "默片记┃影视(drpy_t3)",
-      "type": 3,
-      "api": "./libs/drpy2.js",
-      "ext": "./js/默片记.js",
-      "quickSearch": 1
-    },
-    {
       "key": "drpy_js_玖月影视",
-      "name": "玖月影视┃影视(drpy_t3)",
+      "name": "失效|玖月影视┃影视(drpy_t3)",
       "type": 3,
       "api": "./libs/drpy2.js",
       "ext": "./js/玖月影视.js",
@@ -79,14 +71,6 @@
       "type": 3,
       "api": "./libs/drpy2.js",
       "ext": "./js/可可影视.js",
-      "quickSearch": 1
-    },
-    {
-      "key": "drpy_js_泥视频",
-      "name": "泥视频┃影视(drpy_t3)",
-      "type": 3,
-      "api": "./libs/drpy2.js",
-      "ext": "./js/泥视频.js",
       "quickSearch": 1
     },
     {
@@ -106,14 +90,6 @@
       "quickSearch": 1
     },
     {
-      "key": "drpy_js_66大片网",
-      "name": "66大片网┃影视(drpy_t3)",
-      "type": 3,
-      "api": "./libs/drpy2.js",
-      "ext": "./js/66大片网.js",
-      "quickSearch": 1
-    },
-    {
       "key": "js_央视频",
       "name": "央视频┃影视(t4-py)",
       "type": 3,
@@ -121,23 +97,10 @@
       "quickSearch": 1
     },
     {
-      "key": "Anime1",
-      "name": "动漫 | Anime1",
-      "type": 3,
-      "api": "csp_Anime1"
-    },
-    {
       "key": "Ysj",
       "name": "异世界动漫(不稳定)",
       "type": 3,
       "api": "csp_Ysj"
-    },
-    {
-      "key": "PTT",
-      "name": "PTT视频┃影视",
-      "type": 3,
-      "api": "csp_PTT",
-      "quickSearch": 1
     },
     {
       "key": "drpy_js_柯南影视",
@@ -162,13 +125,6 @@
       "api": "./libs/drpy2.js",
       "ext": "./js/麦田影院.js",
       "quickSearch": 1
-    },
-    {
-      "key": "csp_DyGang",
-      "name": "电影港┃磁力errz",
-      "type": 3,
-      "api": "csp_DyGang",
-      "timeout": 120
     },
     {
       "key": "csp_SixV",
@@ -199,13 +155,6 @@
       "quickSearch": 1
     },
     {
-      "key": "壹影视_t4",
-      "name": "壹影视┃影视(t4)",
-      "type": 3,
-      "api": "./js/壹影视.js",
-      "quickSearch": 1
-    },
-    {
       "key": "星鑫剧场_t4",
       "name": "星鑫剧场┃影视(t4)",
       "type": 3,
@@ -227,20 +176,6 @@
       "quickSearch": 1
     },
     {
-      "key": "Nongm",
-      "name": "旺旺影视┃影视err",
-      "type": 3,
-      "api": "csp_Nongm",
-      "quickSearch": 1
-    },
-    {
-      "key": "NCat",
-      "name": "网飞猫┃影视err",
-      "type": 3,
-      "api": "csp_NCat",
-      "quickSearch": 1
-    },
-    {
       "key": "drpy_js_荐片",
       "name": "荐片┃影视(drpy_t3)err",
       "type": 3,
@@ -257,17 +192,67 @@
       "quickSearch": 1
     },
     {
-      "key": "yhdm",
-      "name": "YHDMerr",
-      "type": 3,
-      "api": "csp_YHDM"
-    },
-    {
       "key": "drpy_js_樱花动漫",
       "name": "樱花动漫┃影视(drpy_t3)err",
       "type": 3,
       "api": "./libs/drpy2.js",
       "ext": "./js/樱花动漫.js"
+    },
+    {
+      "key": "py_绿色影视",
+      "name": "绿色影视┃影视(t4-py)",
+      "type": 3,
+      "api": "./js/绿色影视.py",
+      "quickSearch": 1
+    },
+    {
+      "key": "py_共青春影院",
+      "name": "共青春影院┃影视(t4-py)",
+      "type": 3,
+      "api": "./js/共青春影院.py",
+      "quickSearch": 1
+    },
+    {
+      "key": "py_饭团影视",
+      "name": "饭团影视┃影视(t4-py)",
+      "type": 3,
+      "api": "./js/饭团影视.py",
+      "quickSearch": 1
+    },
+    {
+      "key": "py_毒舌影视",
+      "name": "毒舌影视┃影视(t4-py)",
+      "type": 3,
+      "api": "./js/毒舌影视.py",
+      "quickSearch": 1
+    },
+    {
+      "key": "py_低端影视",
+      "name": "低端影视┃影视(t4-py)",
+      "type": 3,
+      "api": "./js/低端影视.py",
+      "quickSearch": 1
+    },
+    {
+      "key": "py_嘀嗒影视",
+      "name": "嘀嗒影视┃影视(t4-py)",
+      "type": 3,
+      "api": "./js/嘀嗒影视.py",
+      "quickSearch": 1
+    },
+    {
+      "key": "py_袋鼠影视",
+      "name": "袋鼠影视┃影视(t4-py)",
+      "type": 3,
+      "api": "./js/袋鼠影视.py",
+      "quickSearch": 1
+    },
+    {
+      "key": "py_瓜子",
+      "name": "瓜子┃影视(t4-py)",
+      "type": 3,
+      "api": "./js/瓜子.py",
+      "quickSearch": 1
     }
   ],
   "parses": [
